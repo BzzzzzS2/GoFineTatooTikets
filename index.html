@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Atendimento | Flash Day Tattoo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Cinzel / Outfit para estética de estúdio moderno -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome para ícones elegantes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            DEFAULT: 'rgb(191, 145, 204)',
+                            light: 'rgb(220, 185, 230)',
+                            dark: 'rgb(138, 92, 152)',
+                            shock: '#e040fb',
+                        },
+                        darkbg: {
+                            950: '#050507',
+                            900: '#0a080c',
+                            800: '#16101b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fundo com degradê preto profundo e brilho sutil na cor RGB(191, 145, 204) */
+        body {
+            background: radial-gradient(circle at 15% 50%, rgba(191, 145, 204, 0.14) 0%, transparent 45%),
+                        radial-gradient(circle at 85% 20%, rgba(224, 64, 251, 0.08) 0%, transparent 40%),
+                        linear-gradient(135deg, #050507 0%, #120b16 50%, #070609 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Efeito Neon Suave na cor solicitada RGB(191, 145, 204) */
+        .neon-border {
+            border: 1px solid rgba(191, 145, 204, 0.35);
+            box-shadow: 0 0 25px rgba(191, 145, 204, 0.12), inset 0 0 15px rgba(191, 145, 204, 0.05);
+        }
+
+        .neon-glow-text {
+            text-shadow: 0 0 20px rgba(191, 145, 204, 0.55), 0 0 45px rgba(224, 64, 251, 0.25);
+        }
+
+        .neon-button {
+            background: linear-gradient(135deg, rgb(191, 145, 204) 0%, #c054d8 100%);
+            box-shadow: 0 4px 20px rgba(191, 145, 204, 0.35);
+            transition: all 0.25s ease;
+        }
+
+        .neon-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 28px rgba(191, 145, 204, 0.6);
+            filter: brightness(1.08);
+        }
+
+        .neon-button:active {
+            transform: translateY(1px);
+        }
+
+        /* Animação de pulso quando uma nova senha é chamada */
+        @keyframes callPulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(191, 145, 204, 0.7);
+                border-color: rgb(191, 145, 204);
+            }
+            40% {
+                transform: scale(1.025);
+                box-shadow: 0 0 50px 15px rgba(191, 145, 204, 0.35);
+                border-color: #f0abfc;
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 25px rgba(191, 145, 204, 0.12);
+                border-color: rgba(191, 145, 204, 0.35);
+            }
+        }
+
+        .animate-call {
+            animation: callPulse 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2;
+        }
+
+        /* Trava rigorosa de dimensão para slides do carrossel (Imagens e Embeds do Instagram) */
+        .carousel-stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 430px;
+            max-height: 100%;
+            overflow: hidden;
+        }
+
+        .carousel-slide-item {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.45s ease;
+        }
+
+        .carousel-slide-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
+
+        /* Wrapper que força o embed do Instagram a caber no espaço fixo sem quebrar linha */
+        .ig-embed-wrapper {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            background: #09070c;
+        }
+
+        .ig-embed-wrapper .instagram-media,
+        .ig-embed-wrapper iframe.instagram-media {
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            height: 100% !important;
+            max-height: 100% !important;
+            margin: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            overflow: hidden !important;
+        }
+
+        /* Barra de rolagem discreta */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a080c;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(191, 145, 204, 0.4);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between p-4 md:p-6 lg:p-8 select-none">
+
+    <!-- CABEÇALHO DO EVENTO -->
+    <header class="w-full max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-4 pb-4 md:pb-6 border-b border-white/10">
+        <div class="flex items-center gap-3 md:gap-4">
+            <!-- Ícone Estilizado -->
+            <div class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-black/60 neon-border flex items-center justify-center text-[rgb(191,145,204)] text-2xl">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest rounded-full bg-[rgb(191,145,204)]/20 text-[rgb(191,145,204)] border border-[rgb(191,145,204)]/40">
+                        Flash Day • Ao Vivo
+                    </span>
+                    <span id="studioHandle" class="text-xs md:text-sm text-zinc-400 font-medium">
+                        <i class="fa-brands fa-instagram text-[rgb(191,145,204)] mr-1"></i>@go_fine_tattoo
+                    </span>
+                </div>
+                <h1 id="eventTitleDisplay" class="font-display text-xl md:text-3xl font-extrabold tracking-wider text-white mt-0.5">
+                    JULIANA • GO FINE TATTOO
+                </h1>
+            </div>
+        </div>
+
+        <!-- Relógio em Tempo Real & Ações Rápidas -->
+        <div class="flex items-center gap-3 md:gap-5">
+            <div class="text-right hidden sm:block">
+                <div id="liveClock" class="text-2xl md:text-3xl font-black tracking-tight text-white tabular-nums">00:00</div>
+                <div id="liveDate" class="text-xs uppercase tracking-widest text-zinc-400">Carregando...</div>
+            </div>
+
+            <!-- Botão Som On/Off -->
+            <button id="toggleSoundBtn" onclick="toggleSound()" title="Ativar/Desativar Alerta Sonoro"
+                class="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[rgb(191,145,204)] transition">
+                <i id="soundIcon" class="fa-solid fa-volume-high text-lg"></i>
+            </button>
+
+            <!-- Botão Tela Cheia (Ideal para TV) -->
+            <button onclick="toggleFullscreen()" title="Modo Tela Cheia (TV)"
+                class="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 hover:text-[rgb(191,145,204)] transition">
+                <i id="fullscreenIcon" class="fa-solid fa-expand text-lg"></i>
+            </button>
+
+            <!-- Botão Abrir/Fechar Painel do Operador -->
+            <button onclick="toggleOperatorDrawer()"
+                class="flex items-center gap-2 px-4 py-3 rounded-xl bg-[rgb(191,145,204)]/15 hover:bg-[rgb(191,145,204)]/25 border border-[rgb(191,145,204)]/40 text-[rgb(191,145,204)] font-semibold text-sm transition">
+                <i class="fa-solid fa-sliders"></i>
+                <span class="hidden md:inline">Controle & Fotos</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL DIVIDIDO (TV / MONITOR) -->
+    <main class="w-full max-w-[1600px] mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 my-6 items-stretch overflow-hidden">
+
+        <!-- COLUNA ESQUERDA (7 colunas): SENHA ATUAL + HISTÓRICO -->
+        <section class="lg:col-span-7 flex flex-col justify-between gap-6">
+
+            <!-- CARD GIGANTE: SENHA ATUAL -->
+            <div id="currentTicketCard" class="flex-1 rounded-3xl bg-black/55 backdrop-blur-md neon-border p-6 md:p-10 flex flex-col items-center justify-center text-center relative overflow-hidden">
+                <!-- Detalhe decorativo de fundo -->
+                <div class="absolute -top-24 -left-24 w-64 h-64 bg-[rgb(191,145,204)]/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-fuchsia-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[rgb(191,145,204)]/15 border border-[rgb(191,145,204)]/30 text-[rgb(191,145,204)] text-xs md:text-sm font-bold uppercase tracking-[0.25em] mb-4">
+                    <span class="w-2 h-2 rounded-full bg-[rgb(191,145,204)] animate-ping"></span>
+                    Senha Atual
+                </span>
+
+                <!-- Número/Código da Senha -->
+                <div id="currentTicketCode" class="text-6xl sm:text-8xl xl:text-9xl font-black tracking-tight text-white neon-glow-text my-2 transition-all duration-300">
+                    FLASH 001
+                </div>
+
+                <!-- Nome do Cliente (Opcional) -->
+                <div id="currentClientName" class="text-xl md:text-3xl font-semibold text-zinc-200 mt-1 min-h-[2.25rem]">
+                    Atendimento Liberado
+                </div>
+
+                <!-- Maca / Estação de Atendimento -->
+                <div class="mt-6 md:mt-8 inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-gradient-to-r from-[rgb(191,145,204)]/25 via-[rgb(191,145,204)]/15 to-transparent border border-[rgb(191,145,204)]/40">
+                    <i class="fa-solid fa-chair text-[rgb(191,145,204)] text-xl"></i>
+                    <span id="currentStation" class="text-lg md:text-2xl font-extrabold tracking-wide text-[rgb(220,185,230)] uppercase">
+                        Maca 01 • Juliana (@go_fine_tattoo)
+                    </span>
+                </div>
+            </div>
+
+            <!-- HISTÓRICO DAS ÚLTIMAS SENHAS CHAMADAS -->
+            <div class="rounded-3xl bg-black/45 backdrop-blur-md border border-white/10 p-5 md:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xs md:text-sm font-bold uppercase tracking-[0.2em] text-zinc-400 flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-[rgb(191,145,204)]"></i>
+                        Últimas Senhas Chamadas
+                    </h2>
+                    <span class="text-xs text-zinc-500">Histórico recente</span>
+                </div>
+
+                <div id="historyList" class="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
+                    <!-- Preenchido via JS -->
+                    <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-4 flex flex-col justify-between">
+                        <span class="text-xs text-zinc-500 uppercase tracking-wider">Aguardando</span>
+                        <span class="text-2xl font-bold text-zinc-600 mt-1">---</span>
+                    </div>
+                    <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-4 flex flex-col justify-between">
+                        <span class="text-xs text-zinc-500 uppercase tracking-wider">Aguardando</span>
+                        <span class="text-2xl font-bold text-zinc-600 mt-1">---</span>
+                    </div>
+                    <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-4 flex flex-col justify-between">
+                        <span class="text-xs text-zinc-500 uppercase tracking-wider">Aguardando</span>
+                        <span class="text-2xl font-bold text-zinc-600 mt-1">---</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUNA DIREITA (5 colunas): CARROSSEL INSTAGRAM / PORTFÓLIO -->
+        <section class="lg:col-span-5 flex flex-col min-w-0"style="height: 633px;">
+            <div class="flex-1 rounded-3xl bg-black/55 backdrop-blur-md neon-border p-4 md:p-5 flex flex-col justify-between relative overflow-hidden h-[540px] lg:h-full">
+
+                <!-- Topo do Carrossel estilo Instagram -->
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10 z-10 shrink-0">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 shrink-0 rounded-full p-[2px] bg-gradient-to-tr from-[rgb(191,145,204)] via-fuchsia-500 to-amber-300">
+                            <div class="w-full h-full rounded-full bg-zinc-950 flex items-center justify-center text-xs font-bold text-[rgb(191,145,204)]">
+                                <i class="fa-brands fa-instagram text-base"></i>
+                            </div>
+                        </div>
+                        <div class="min-w-0">
+                            <p id="carouselInstaUser" class="text-sm font-bold text-white leading-tight truncate">@go_fine_tattoo</p>
+                            <p class="text-[11px] text-zinc-400 truncate">Juliana | Tatuadora • Portfólio & Flashes</p>
+                        </div>
+                    </div>
+
+                    <!-- Botão Rápido para Anexar Imagens do Instagram -->
+                    <button onclick="document.getElementById('quickImageUpload').click()"
+                        class="shrink-0 px-3 py-1.5 rounded-xl bg-[rgb(191,145,204)]/20 hover:bg-[rgb(191,145,204)]/35 border border-[rgb(191,145,204)]/40 text-[rgb(220,185,230)] text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Anexar Fotos</span>
+                    </button>
+                    <input type="file" id="quickImageUpload" multiple accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                </div>
+
+                <!-- Container da Imagem / Embed do Carrossel com Tamanho 100% Fixo -->
+                <div class="carousel-stage flex-1 rounded-2xl bg-zinc-950/95 border border-white/5 group">
+                    <!-- Camada dinâmica que renderiza Imagem ou Embed Instagram com 100% de altura/largura travada -->
+                    <div id="carouselSlideViewport" class="w-full h-full relative overflow-hidden"></div>
+
+                    <!-- Gradiente sutil na base da foto para legenda (oculto automaticamente em embeds interativos do IG) -->
+                    <div id="carouselCaptionOverlay" class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/50 to-transparent p-4 pt-12 pointer-events-none z-10">
+                        <p id="carouselCaption" class="text-sm md:text-base font-medium text-white drop-shadow line-clamp-2">
+                            Juliana | Tatuadora (@go_fine_tattoo) • Post Oficial
+                        </p>
+                    </div>
+
+                    <!-- Controles Manuais (Anterior / Próximo) -->
+                    <button onclick="prevSlide()" aria-label="Imagem Anterior"
+                        class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/70 hover:bg-[rgb(191,145,204)] text-white hover:text-black border border-white/15 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-200">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+
+                    <button onclick="nextSlide()" aria-label="Próxima Imagem"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/70 hover:bg-[rgb(191,145,204)] text-white hover:text-black border border-white/15 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-200">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <!-- Indicadores (Bolinhas) + Contador -->
+                <div class="flex items-center justify-between pt-3 mt-1 shrink-0">
+                    <div id="carouselDots" class="flex items-center gap-1.5 flex-wrap">
+                        <!-- Gerado via JS -->
+                    </div>
+                    <span id="carouselCounter" class="text-xs font-semibold text-zinc-400 tabular-nums">
+                        1 / 3
+                    </span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- RODAPÉ DISCRETO COM DICA DE ATALHOS -->
+    <footer class="w-full max-w-[1600px] mx-auto pt-3 border-t border-white/5 flex flex-wrap items-center justify-between text-xs text-zinc-500 gap-2">
+        <div>
+            Atalhos do Operador: <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-300">Espaço</kbd> ou <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-300">→</kbd> Próxima Senha • <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-300">R</kbd> Rechamar
+        </div>
+        <div class="text-[rgb(191,145,204)]/80 font-medium">
+            Fique atento ao painel • Boa sessão!
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         PAINEL RETRÁTIL / MODAL DE CONTROLE DO OPERADOR & GERENCIADOR DE FOTOS
+         ===================================================================== -->
+    <div id="operatorModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+        <div class="w-full max-w-4xl rounded-t-3xl md:rounded-3xl bg-[#110c15] border border-[rgb(191,145,204)]/40 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+
+            <!-- Cabeçalho do Modal -->
+            <div class="px-6 py-4 bg-black/50 border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-sliders text-[rgb(191,145,204)] text-lg"></i>
+                    <h3 class="text-lg font-bold text-white">Painel do Operador & Galeria Instagram</h3>
+                </div>
+                <button onclick="toggleOperatorDrawer()" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 text-zinc-300 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Corpo Rolável -->
+            <div class="p-6 overflow-y-auto space-y-8">
+
+                <!-- SEÇÃO 1: CONTROLE DE CHAMADA DE SENHAS -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-widest text-[rgb(191,145,204)] mb-4">
+                        1. Chamada de Senhas
+                    </h4>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1.5">Prefixo / Senha Manual</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="prefixInput" value="FLASH" placeholder="Ex: FLASH"
+                                    class="w-1/2 px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white text-sm focus:outline-none focus:border-[rgb(191,145,204)]">
+                                <input type="number" id="numberInput" value="1" min="1"
+                                    class="w-1/2 px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white text-sm focus:outline-none focus:border-[rgb(191,145,204)]">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1.5">Nome do Cliente (Opcional)</label>
+                            <input type="text" id="clientNameInput" placeholder="Ex: Mariana S."
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white text-sm focus:outline-none focus:border-[rgb(191,145,204)]">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1.5">Maca / Estação</label>
+                            <input type="text" id="stationInput" value="Maca 01 • Juliana (@go_fine_tattoo)"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white text-sm focus:outline-none focus:border-[rgb(191,145,204)]">
+                        </div>
+                    </div>
+
+                    <!-- Botões de Ação de Chamada -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="callNextTicket()"
+                            class="flex-1 min-w-[200px] py-3.5 px-6 rounded-xl neon-button text-black font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bullhorn"></i>
+                            Chamar Próxima Senha (+1)
+                        </button>
+
+                        <button onclick="callSpecificTicket()"
+                            class="py-3.5 px-5 rounded-xl bg-[rgb(191,145,204)]/20 hover:bg-[rgb(191,145,204)]/30 border border-[rgb(191,145,204)]/50 text-[rgb(220,185,230)] font-bold text-sm transition">
+                            Chamar Número Digitado
+                        </button>
+
+                        <button onclick="recallCurrentTicket()"
+                            class="py-3.5 px-5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm flex items-center gap-2 transition">
+                            <i class="fa-solid fa-bell"></i>
+                            Rechamar Atual
+                        </button>
+
+                        <button onclick="resetTickets()"
+                            class="py-3.5 px-4 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 font-semibold text-sm transition">
+                            Zerar
+                        </button>
+                    </div>
+                </div>
+
+                <hr class="border-white/10">
+
+                <!-- SEÇÃO 2: PERSONALIZAÇÃO DO EVENTO -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-widest text-[rgb(191,145,204)] mb-4">
+                        2. Identidade do Evento
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1.5">Título do Painel</label>
+                            <input type="text" id="eventTitleInput" value="JULIANA • GO FINE TATTOO" oninput="updateBranding()"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white text-sm focus:outline-none focus:border-[rgb(191,145,204)]">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1.5">@ do Instagram da Tatuadora</label>
+                            <input type="text" id="instaHandleInput" value="@go_fine_tattoo" oninput="updateBranding()"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white text-sm focus:outline-none focus:border-[rgb(191,145,204)]">
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-white/10">
+
+                <!-- SEÇÃO 3: ANEXAR IMAGENS DO INSTAGRAM AO CARROSSEL -->
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h4 class="text-xs font-bold uppercase tracking-widest text-[rgb(191,145,204)]">
+                            3. Fotos & Posts do Instagram no Carrossel
+                        </h4>
+                        <div class="flex items-center gap-3">
+                            <button onclick="resetCarouselToDefaults()"
+                                class="px-3 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/15 text-xs text-zinc-300 hover:text-[rgb(191,145,204)] transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i>Restaurar Flashes Padrão
+                            </button>
+                            <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                                <input type="checkbox" id="replaceExistingCheck" class="accent-[rgb(191,145,204)]">
+                                Substituir fotos atuais ao enviar
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Área de Upload de Arquivos Locais -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <label class="flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-dashed border-[rgb(191,145,204)]/40 hover:border-[rgb(191,145,204)] bg-black/40 hover:bg-[rgb(191,145,204)]/10 cursor-pointer transition text-center">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-[rgb(191,145,204)] mb-2"></i>
+                            <span class="text-sm font-semibold text-white">Selecionar Fotos do Dispositivo</span>
+                            <span class="text-xs text-zinc-400 mt-1">Várias imagens (JPG, PNG, WEBP) ajustadas automaticamente</span>
+                            <input type="file" multiple accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                        </label>
+
+                        <!-- Adicionar via Link de Post do Instagram, Código Blockquote ou URL de Imagem -->
+                        <div class="flex flex-col justify-between p-4 rounded-2xl bg-black/40 border border-white/10">
+                            <label class="text-xs text-zinc-400 mb-1">Colar Link do Post do Instagram, Código Embed ou URL da Foto:</label>
+                            <textarea id="imageUrlInput" rows="2" placeholder="Cole https://www.instagram.com/p/... ou <blockquote class='instagram-media'...>"
+                                class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white text-xs mb-2 focus:outline-none focus:border-[rgb(191,145,204)] resize-none"></textarea>
+                            <div class="flex gap-2">
+                                <input type="text" id="imageCaptionInput" placeholder="Legenda opcional..."
+                                    class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-white text-xs focus:outline-none focus:border-[rgb(191,145,204)]">
+                                <button onclick="addMediaFromInput()"
+                                    class="px-4 py-2 rounded-xl bg-[rgb(191,145,204)] text-black font-bold text-xs hover:brightness-110 transition">
+                                    Adicionar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Miniaturas das Imagens Carregadas no Carrossel -->
+                    <div id="thumbnailsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICAÇÃO TOAST DISCRETA -->
+    <div id="toastNotification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-[#1a1121] border border-[rgb(191,145,204)] text-white text-sm font-medium shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2.5">
+        <i class="fa-solid fa-circle-check text-[rgb(191,145,204)]"></i>
+        <span id="toastMessage">Ação realizada</span>
+    </div>
+
+    <!-- Script Oficial de Embed do Instagram -->
+    <script async src="//www.instagram.com/embed.js"></script>
+
+    <script>
+        // =====================================================================
+        // ESTADO DA APLICAÇÃO
+        // =====================================================================
+        let currentNumber = 1;
+        let soundEnabled = true;
+        let currentSlide = 0;
+        let carouselInterval = null;
+
+        // Histórico das últimas senhas chamadas
+        let ticketHistory = [];
+
+        // Galeria inicial com artes estilizadas em SVG/Canvas data-URI (sem depender de URLs externas quebradas)
+        function createStyledTattooPlaceholder(title, subtitle, accentColor) {
+            const svg = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+                <defs>
+                    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#09070c"/>
+                        <stop offset="50%" stop-color="#1c1124"/>
+                        <stop offset="100%" stop-color="#070509"/>
+                    </linearGradient>
+                    <radialGradient id="glow" cx="50%" cy="45%" r="45%">
+                        <stop offset="0%" stop-color="${accentColor}" stop-opacity="0.35"/>
+                        <stop offset="100%" stop-color="${accentColor}" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+                <rect width="800" height="1000" fill="url(#bg)"/>
+                <rect width="800" height="1000" fill="url(#glow)"/>
+                <!-- Moldura Ornamental Fineline -->
+                <rect x="45" y="45" width="710" height="910" rx="30" fill="none" stroke="${accentColor}" stroke-width="2" stroke-opacity="0.5"/>
+                <rect x="60" y="60" width="680" height="880" rx="22" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.15"/>
+                <!-- Arte Geométrica / Adaga & Flor Estilizada Fineline -->
+                <g transform="translate(400, 420)" stroke="${accentColor}" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="0" cy="0" r="170" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.7"/>
+                    <circle cx="0" cy="0" r="135" stroke-width="2.5"/>
+                    <polygon points="0,-195 45,0 0,195 -45,0" stroke-width="2.5" fill="${accentColor}" fill-opacity="0.08"/>
+                    <polygon points="-195,0 0,-45 195,0 0,45" stroke-width="2" fill="${accentColor}" fill-opacity="0.05"/>
+                    <circle cx="0" cy="0" r="24" stroke-width="3" fill="#09070c"/>
+                    <circle cx="0" cy="0" r="8" fill="${accentColor}"/>
+                    <!-- Estrelas Sparkle -->
+                    <path d="M-120,-130 Q-120,-110 -100,-110 Q-120,-110 -120,-90 Q-120,-110 -140,-110 Q-120,-110 -120,-130 Z" fill="${accentColor}" stroke="none"/>
+                    <path d="M125,105 Q125,120 140,120 Q125,120 125,135 Q125,120 110,120 Q125,120 125,105 Z" fill="${accentColor}" stroke="none"/>
+                </g>
+                <text x="400" y="710" font-family="sans-serif" font-size="34" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="6">${title}</text>
+                <text x="400" y="755" font-family="sans-serif" font-size="20" font-weight="500" fill="${accentColor}" text-anchor="middle" letter-spacing="3">${subtitle}</text>
+                <text x="400" y="885" font-family="sans-serif" font-size="16" fill="#a1a1aa" text-anchor="middle" letter-spacing="2">@GO_FINE_TATTOO • FLASH DAY</text>
+            </svg>`;
+            return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        }
+
+        // Helper que gera o HTML oficial do embed do Instagram travado dentro da div fixa
+        function buildInstagramEmbedHtml(permalink) {
+            const cleanUrl = permalink.split('?')[0].replace(/\/$/, '') + '/?utm_source=ig_embed&utm_campaign=loading';
+            return `
+                <div class="ig-embed-wrapper">
+                    <blockquote class="instagram-media" data-instgrm-captioned data-instgrm-permalink="${cleanUrl}" data-instgrm-version="14"
+                        style="background:#FFF; border:0; border-radius:3px; box-shadow:none; margin:0; max-width:100%; min-width:0; padding:0; width:100%; height:100%;">
+                        <div style="padding:16px;">
+                            <a href="${cleanUrl}" style="background:#FFFFFF; line-height:0; padding:0; text-align:center; text-decoration:none; width:100%;" target="_blank">
+                                <div style="display:flex; flex-direction:row; align-items:center;">
+                                    <div style="background-color:#F4F4F4; border-radius:50%; flex-grow:0; height:40px; margin-right:14px; width:40px;"></div>
+                                    <div style="display:flex; flex-direction:column; flex-grow:1; justify-content:center;">
+                                        <div style="background-color:#F4F4F4; border-radius:4px; flex-grow:0; height:14px; margin-bottom:6px; width:100px;"></div>
+                                        <div style="background-color:#F4F4F4; border-radius:4px; flex-grow:0; height:14px; width:60px;"></div>
+                                    </div>
+                                </div>
+                                <div style="padding:19% 0;"></div>
+                                <div style="padding-top:8px;">
+                                    <div style="color:#3897f0; font-family:Arial,sans-serif; font-size:14px; font-weight:550; line-height:18px;">Ver esse post no Instagram</div>
+                                </div>
+                            </a>
+                            <p style="color:#c9c8cd; font-family:Arial,sans-serif; font-size:14px; line-height:17px; margin:8px 0 0; overflow:hidden; padding:8px 0 7px; text-align:center; text-overflow:ellipsis; white-space:nowrap;">
+                                <a href="${cleanUrl}" style="color:#c9c8cd; font-family:Arial,sans-serif; font-size:14px; text-decoration:none;" target="_blank">
+                                    Um post compartilhado por Juliana | Tatuadora (@go_fine_tattoo)
+                                </a>
+                            </p>
+                        </div>
+                    </blockquote>
+                </div>
+            `;
+        }
+
+        // Lista predefinida com as 8 imagens locais da pasta img/ (Flash (1).jpeg até Flash (8).jpeg) + Post oficial do Instagram
+        function getDefaultSlides() {
+            const flashCaptions = [
+                "Flash 01 • Disponível para hoje (@go_fine_tattoo)",
+                "Flash 02 • Traços finos e delicados (@go_fine_tattoo)",
+                "Flash 03 • Arte autoral • Juliana Tatuadora",
+                "Flash 04 • Flash Day exclusivo (@go_fine_tattoo)",
+                "Flash 05 • Fineline & Botânica • Consulte na recepção",
+                "Flash 06 • Escolha seu flash e aguarde sua senha",
+                "Flash 07 • Juliana | Tatuadora (@go_fine_tattoo)",
+                "Flash 08 • Disponível no estúdio • @go_fine_tattoo"
+            ];
+
+            const localFlashes = Array.from({ length: 8 }, (_, idx) => {
+                const num = idx + 1;
+                return {
+                    type: 'image',
+                    src: `img/Flash (${num}).jpeg`,
+                    altSrc: `img/Flash(${num}).jpeg`,
+                    fallbackIndex: num,
+                    caption: flashCaptions[idx]
+                };
+            });
+
+            return [
+                ...localFlashes,
+                {
+                    type: 'instagram',
+                    permalink: 'https://www.instagram.com/p/DdAteghDaor/',
+                    caption: 'Um post compartilhado por Juliana | Tatuadora (@go_fine_tattoo)'
+                }
+            ];
+        }
+
+        const STORAGE_KEY_SLIDES = 'gofinetattoo_carousel_slides_v1';
+
+        function loadInitialSlides() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_SLIDES);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn('Não foi possível ler slides salvos:', e);
+            }
+            return getDefaultSlides();
+        }
+
+        function saveSlidesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_SLIDES, JSON.stringify(carouselSlides));
+            } catch (e) {
+                // Ignora erro se imagens locais base64 excederem quota do localStorage
+                console.warn('Limite de armazenamento local atingido para imagens grandes:', e);
+            }
+        }
+
+        let carouselSlides = loadInitialSlides();
+
+        // Fallback inteligente caso o arquivo na pasta img/ esteja sem espaço antes do parêntese (ex: Flash(8).jpeg) ou não seja encontrado
+        function handleSlideImageError(imgEl, altSrc, fallbackIndex) {
+            if (altSrc && !imgEl.dataset.triedAlt) {
+                imgEl.dataset.triedAlt = 'true';
+                imgEl.src = altSrc;
+                return;
+            }
+            const label = fallbackIndex ? `FLASH 0${fallbackIndex}` : 'PORTFÓLIO TATTOO';
+            imgEl.onerror = null;
+            imgEl.src = createStyledTattooPlaceholder(label, 'JULIANA • @GO_FINE_TATTOO', 'rgb(191, 145, 204)');
+        }
+
+        // =====================================================================
+        // RELÓGIO E DATA AO VIVO
+        // =====================================================================
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            const dateStr = now.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'short' });
+
+            document.getElementById('liveClock').textContent = timeStr;
+            document.getElementById('liveDate').textContent = dateStr;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // =====================================================================
+        // SINTETIZADOR DE ALERTA SONORO (WEB AUDIO API - SEM ARQUIVOS EXTERNOS)
+        // =====================================================================
+        function playNotificationChime() {
+            if (!soundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+
+                // Acorde suave moderno (duas notas harmônicas estilo recepção sofisticada)
+                const notes = [587.33, 880.00]; // Ré5 -> Lá5
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
+
+                    gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.16);
+                    gain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + idx * 0.16 + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.16 + 0.85);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc.start(ctx.currentTime + idx * 0.16);
+                    osc.stop(ctx.currentTime + idx * 0.16 + 0.9);
+                });
+            } catch (e) {
+                console.warn("Áudio bloqueado até interação do usuário:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-lg';
+                showToast('Alerta sonoro ativado');
+                playNotificationChime();
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-lg text-zinc-500';
+                showToast('Alerta sonoro silenciado');
+            }
+        }
+
+        // =====================================================================
+        // SISTEMA DE SENHAS & HISTÓRICO
+        // =====================================================================
+        function formatTicketCode(prefix, num) {
+            const cleanPrefix = (prefix || 'FLASH').trim().toUpperCase();
+            const paddedNum = String(num).padStart(3, '0');
+            return `${cleanPrefix} ${paddedNum}`;
+        }
+
+        function triggerCallVisualAndSound() {
+            const card = document.getElementById('currentTicketCard');
+            card.classList.remove('animate-call');
+            void card.offsetWidth; // Reflow para reiniciar animação
+            card.classList.add('animate-call');
+            playNotificationChime();
+        }
+
+        function displayTicket(code, clientName, station, addToHistory = true) {
+            const currentDisplayedCode = document.getElementById('currentTicketCode').textContent.trim();
+            const currentDisplayedStation = document.getElementById('currentStation').textContent.trim();
+            const currentDisplayedClient = document.getElementById('currentClientName').textContent.trim();
+
+            // Salva a senha anterior no histórico antes de atualizar
+            if (addToHistory && currentDisplayedCode && currentDisplayedCode !== code) {
+                ticketHistory.unshift({
+                    code: currentDisplayedCode,
+                    station: currentDisplayedStation,
+                    client: currentDisplayedClient
+                });
+                if (ticketHistory.length > 3) {
+                    ticketHistory.pop();
+                }
+                renderHistory();
+            }
+
+            document.getElementById('currentTicketCode').textContent = code;
+            document.getElementById('currentClientName').textContent = clientName ? clientName : 'Comparecer à bancada';
+            document.getElementById('currentStation').textContent = station || 'Maca 01 • Juliana (@go_fine_tattoo)';
+
+            triggerCallVisualAndSound();
+        }
+
+        function callNextTicket() {
+            const numInput = document.getElementById('numberInput');
+            currentNumber = parseInt(numInput.value || '1', 10) + 1;
+            numInput.value = currentNumber;
+
+            const prefix = document.getElementById('prefixInput').value;
+            const client = document.getElementById('clientNameInput').value.trim();
+            const station = document.getElementById('stationInput').value.trim();
+
+            const fullCode = formatTicketCode(prefix, currentNumber);
+            displayTicket(fullCode, client, station, true);
+
+            // Limpa o nome do cliente para o próximo atendimento
+            document.getElementById('clientNameInput').value = '';
+            showToast(`Chamando senha: ${fullCode}`);
+        }
+
+        function callSpecificTicket() {
+            const numInput = document.getElementById('numberInput');
+            currentNumber = parseInt(numInput.value || '1', 10);
+
+            const prefix = document.getElementById('prefixInput').value;
+            const client = document.getElementById('clientNameInput').value.trim();
+            const station = document.getElementById('stationInput').value.trim();
+
+            const fullCode = formatTicketCode(prefix, currentNumber);
+            displayTicket(fullCode, client, station, true);
+
+            document.getElementById('clientNameInput').value = '';
+            showToast(`Chamando senha: ${fullCode}`);
+        }
+
+        function recallCurrentTicket() {
+            triggerCallVisualAndSound();
+            const code = document.getElementById('currentTicketCode').textContent;
+            showToast(`Rechamando senha: ${code}`);
+        }
+
+        function resetTickets() {
+            currentNumber = 1;
+            document.getElementById('numberInput').value = 1;
+            document.getElementById('clientNameInput').value = '';
+            ticketHistory = [];
+            renderHistory();
+
+            const prefix = document.getElementById('prefixInput').value;
+            const station = document.getElementById('stationInput').value.trim();
+            const fullCode = formatTicketCode(prefix, 1);
+
+            document.getElementById('currentTicketCode').textContent = fullCode;
+            document.getElementById('currentClientName').textContent = 'Atendimento Liberado';
+            document.getElementById('currentStation').textContent = station || 'Maca 01 • Juliana (@go_fine_tattoo)';
+            showToast('Contagem de senhas reiniciada');
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            container.innerHTML = '';
+
+            for (let i = 0; i < 3; i++) {
+                const item = ticketHistory[i];
+                if (item) {
+                    container.innerHTML += `
+                        <div class="rounded-2xl bg-white/[0.04] border border-[rgb(191,145,204)]/25 p-4 flex flex-col justify-between transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-[rgb(191,145,204)]">Chamada Anterior</span>
+                                <i class="fa-solid fa-check text-xs text-zinc-500"></i>
+                            </div>
+                            <div class="text-2xl md:text-3xl font-black text-white mt-1">${item.code}</div>
+                            <div class="text-xs text-zinc-400 truncate mt-0.5">${item.station}</div>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML += `
+                        <div class="rounded-2xl bg-white/[0.02] border border-white/5 p-4 flex flex-col justify-between">
+                            <span class="text-[11px] text-zinc-600 uppercase tracking-wider">Aguardando</span>
+                            <span class="text-2xl font-bold text-zinc-700 mt-1">---</span>
+                            <span class="text-xs text-zinc-700 mt-0.5">-</span>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // =====================================================================
+        // CARROSSEL DE IMAGENS E EMBEDS DO INSTAGRAM (TAMANHO 100% TRAVADO)
+        // =====================================================================
+        function processInstagramEmbeds() {
+            if (window.instgrm && window.instgrm.Embeds) {
+                window.instgrm.Embeds.process();
+            }
+        }
+
+        function renderCarousel() {
+            if (carouselSlides.length === 0) return;
+
+            if (currentSlide >= carouselSlides.length) currentSlide = 0;
+            if (currentSlide < 0) currentSlide = carouselSlides.length - 1;
+
+            const slide = carouselSlides[currentSlide];
+            const viewport = document.getElementById('carouselSlideViewport');
+            const captionOverlay = document.getElementById('carouselCaptionOverlay');
+            const captionEl = document.getElementById('carouselCaption');
+            const dotsEl = document.getElementById('carouselDots');
+            const counterEl = document.getElementById('carouselCounter');
+
+            // Renderiza dentro de .carousel-slide-item com position: absolute; inset: 0; overflow: hidden
+            if (slide.type === 'instagram') {
+                viewport.innerHTML = `
+                    <div class="carousel-slide-item">
+                        ${buildInstagramEmbedHtml(slide.permalink)}
+                    </div>
+                `;
+                // Oculta a legenda sobreposta para não cobrir o rodapé do card oficial do Instagram
+                captionOverlay.classList.add('hidden');
+                processInstagramEmbeds();
+            } else {
+                const safeAltSrc = slide.altSrc || '';
+                const safeIdx = slide.fallbackIndex || 0;
+                viewport.innerHTML = `
+                    <div class="carousel-slide-item">
+                        <img src="${slide.src}"
+                             alt="Arte Tattoo @go_fine_tattoo"
+                             onerror="handleSlideImageError(this, '${safeAltSrc}', ${safeIdx})"
+                             class="w-full h-full object-cover">
+                    </div>
+                `;
+                captionOverlay.classList.remove('hidden');
+                captionEl.textContent = slide.caption || 'Juliana | Tatuadora (@go_fine_tattoo)';
+            }
+
+            // Renderiza bolinhas indicadoras
+            dotsEl.innerHTML = carouselSlides.map((_, idx) => `
+                <button onclick="goToSlide(${idx})"
+                    class="h-2 rounded-full transition-all duration-300 ${idx === currentSlide ? 'w-6 bg-[rgb(191,145,204)]' : 'w-2 bg-white/25 hover:bg-white/50'}"
+                    aria-label="Slide ${idx + 1}">
+                </button>
+            `).join('');
+
+            counterEl.textContent = `${currentSlide + 1} / ${carouselSlides.length}`;
+            renderThumbnailsManager();
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % carouselSlides.length;
+            renderCarousel();
+            resetCarouselTimer();
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + carouselSlides.length) % carouselSlides.length;
+            renderCarousel();
+            resetCarouselTimer();
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            renderCarousel();
+            resetCarouselTimer();
+        }
+
+        function resetCarouselTimer() {
+            if (carouselInterval) clearInterval(carouselInterval);
+            carouselInterval = setInterval(() => {
+                currentSlide = (currentSlide + 1) % carouselSlides.length;
+                renderCarousel();
+            }, 6000); // Troca a cada 6 segundos
+        }
+
+        function resetCarouselToDefaults() {
+            carouselSlides = getDefaultSlides();
+            currentSlide = 0;
+            saveSlidesToStorage();
+            renderCarousel();
+            resetCarouselTimer();
+            showToast('Carrossel restaurado com Flash (1) até Flash (8)!');
+        }
+
+        // Upload de múltiplos arquivos locais do computador/celular
+        function handleImageUpload(event) {
+            const files = Array.from(event.target.files);
+            if (!files.length) return;
+
+            const shouldReplace = document.getElementById('replaceExistingCheck')?.checked;
+            if (shouldReplace) {
+                carouselSlides = [];
+            }
+
+            let loadedCount = 0;
+            files.forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
+                    carouselSlides.push({
+                        type: 'image',
+                        src: e.target.result,
+                        caption: `Juliana (@go_fine_tattoo) • ${cleanName}`
+                    });
+                    loadedCount++;
+                    if (loadedCount === files.length) {
+                        currentSlide = carouselSlides.length - files.length;
+                        saveSlidesToStorage();
+                        renderCarousel();
+                        resetCarouselTimer();
+                        showToast(`${loadedCount} foto(s) adicionada(s) ao carrossel!`);
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+
+            event.target.value = '';
+        }
+
+        // Adicionar Post do Instagram (link ou código <blockquote>) ou URL direta de imagem
+        function addMediaFromInput() {
+            const rawInput = document.getElementById('imageUrlInput');
+            const captionInput = document.getElementById('imageCaptionInput');
+            const rawValue = rawInput.value.trim();
+
+            if (!rawValue) {
+                showToast('Cole um link do Instagram, código embed ou URL de imagem.');
+                return;
+            }
+
+            // Detecta se o usuário colou o código <blockquote class="instagram-media"> ou uma URL do Instagram (/p/, /reel/, /tv/)
+            const igMatch = rawValue.match(/https?:\/\/(?:www\.)?instagram\.com\/(?:p|reel|tv)\/[A-Za-z0-9_-]+\/?/i);
+
+            if (igMatch) {
+                carouselSlides.push({
+                    type: 'instagram',
+                    permalink: igMatch[0],
+                    caption: captionInput.value.trim() || 'Post do Instagram • Juliana (@go_fine_tattoo)'
+                });
+                showToast('Post do Instagram adicionado ao carrossel!');
+            } else {
+                carouselSlides.push({
+                    type: 'image',
+                    src: rawValue,
+                    caption: captionInput.value.trim() || 'Portfólio Juliana (@go_fine_tattoo)'
+                });
+                showToast('Imagem adicionada ao carrossel!');
+            }
+
+            rawInput.value = '';
+            captionInput.value = '';
+            currentSlide = carouselSlides.length - 1;
+            saveSlidesToStorage();
+            renderCarousel();
+            resetCarouselTimer();
+        }
+
+        function removeSlide(index) {
+            if (carouselSlides.length <= 1) {
+                showToast('Mantenha pelo menos 1 item no carrossel.');
+                return;
+            }
+            carouselSlides.splice(index, 1);
+            if (currentSlide >= carouselSlides.length) currentSlide = 0;
+            saveSlidesToStorage();
+            renderCarousel();
+            showToast('Item removido do carrossel');
+        }
+
+        function renderThumbnailsManager() {
+            const grid = document.getElementById('thumbnailsGrid');
+            if (!grid) return;
+
+            grid.innerHTML = carouselSlides.map((slide, idx) => {
+                const safeAltSrc = slide.altSrc || '';
+                const safeIdx = slide.fallbackIndex || 0;
+                const thumbContent = slide.type === 'instagram'
+                    ? `<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[rgb(191,145,204)]/25 to-black p-2 text-center">
+                           <i class="fa-brands fa-instagram text-2xl text-[rgb(191,145,204)] mb-1"></i>
+                           <span class="text-[10px] font-bold text-white leading-tight">Post Instagram</span>
+                       </div>`
+                    : `<img src="${slide.src}"
+                            alt="Miniatura ${idx + 1}"
+                            onerror="handleSlideImageError(this, '${safeAltSrc}', ${safeIdx})"
+                            class="w-full h-full object-cover">`;
+
+                return `
+                    <div class="relative group rounded-xl overflow-hidden border border-white/15 aspect-square bg-black">
+                        ${thumbContent}
+                        <div class="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+                            <button onclick="goToSlide(${idx})" title="Visualizar agora"
+                                class="w-8 h-8 rounded-lg bg-[rgb(191,145,204)] text-black flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button onclick="removeSlide(${idx})" title="Remover item"
+                                class="w-8 h-8 rounded-lg bg-red-500 text-white flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                        <span class="absolute bottom-1 left-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[10px] text-white font-bold">
+                            #${idx + 1}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // UTILITÁRIOS DE INTERFACE (MODAL, FULLSCREEN, BRANDING, ATALHOS)
+        // =====================================================================
+        function toggleOperatorDrawer() {
+            const modal = document.getElementById('operatorModal');
+            modal.classList.toggle('hidden');
+        }
+
+        function updateBranding() {
+            const title = document.getElementById('eventTitleInput').value.trim();
+            const handle = document.getElementById('instaHandleInput').value.trim();
+
+            document.getElementById('eventTitleDisplay').textContent = title || 'JULIANA • GO FINE TATTOO';
+            document.getElementById('studioHandle').innerHTML = `<i class="fa-brands fa-instagram text-[rgb(191,145,204)] mr-1"></i>${handle || '@go_fine_tattoo'}`;
+            document.getElementById('carouselInstaUser').textContent = handle || '@go_fine_tattoo';
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+                document.getElementById('fullscreenIcon').className = 'fa-solid fa-compress text-lg';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    document.getElementById('fullscreenIcon').className = 'fa-solid fa-expand text-lg';
+                }
+            }
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2600);
+        }
+
+        // Atalhos de Teclado para Operação Rápida (ignorados quando digitando em inputs)
+        document.addEventListener('keydown', (e) => {
+            const tag = e.target.tagName.toLowerCase();
+            if (tag === 'input' || tag === 'textarea') return;
+
+            if (e.code === 'Space' || e.code === 'ArrowRight') {
+                e.preventDefault();
+                callNextTicket();
+            } else if (e.key.toLowerCase() === 'r') {
+                recallCurrentTicket();
+            } else if (e.key === 'Escape') {
+                document.getElementById('operatorModal').classList.add('hidden');
+            }
+        });
+
+        // Inicialização ao carregar a página
+        window.addEventListener('DOMContentLoaded', () => {
+            renderHistory();
+            renderCarousel();
+            resetCarouselTimer();
+        });
+    </script>
+</body>
+</html>
